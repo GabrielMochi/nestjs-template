@@ -1,50 +1,6 @@
 import { resolve } from 'node:path';
-import { transform } from 'oxc-transform';
-
-const tsFilePattern = /\.[cm]?tsx?$/;
-
-function oxcNestPlugin() {
-  return {
-    name: 'oxc-nest-transform',
-    enforce: 'pre',
-    /**
-     * @param {string} code
-     * @param {string} id
-     */
-    async transform(code, id) {
-      if (!tsFilePattern.test(id) || id.includes('node_modules')) {
-        return null;
-      }
-
-      const result = await transform(id, code, {
-        lang: id.endsWith('x') ? 'tsx' : 'ts',
-        sourceType: 'module',
-        sourcemap: true,
-        target: 'es2023',
-        typescript: {
-          onlyRemoveTypeImports: false,
-        },
-        decorator: {
-          legacy: true,
-          emitDecoratorMetadata: true,
-          strictNullChecks: true,
-        },
-      });
-
-      if (result.errors.length > 0) {
-        throw new Error(result.errors.map((error) => error.message).join('\n'));
-      }
-
-      return {
-        code: result.code,
-        map: result.map,
-      };
-    },
-  };
-}
 
 export const sharedConfig = {
-  plugins: [oxcNestPlugin()],
   resolve: {
     alias: {
       '@core': resolve(import.meta.dirname, '../src/core'),
