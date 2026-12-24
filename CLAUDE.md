@@ -8,35 +8,49 @@ NestJS 11 API template using Clean Architecture. Use pnpm, never npm or yarn.
 - Lint with autofix: `pnpm lint`
 - Format: `pnpm format`
 - Unit tests: `pnpm test`
-- E2E tests: `pnpm test:e2e`
+- E2E tests: `pnpm test:e2e` (needs Docker running; starts its own Postgres and Redis)
+- Everything CI runs: `pnpm check`
+- Migrations: `pnpm migration:generate src/infrastructure/persistence/migrations/<name>`, then `pnpm build && pnpm migration:run`
 - Single test file: append part of its path, e.g. `pnpm test:e2e health`
 
 A hook formats and lints each file you edit, so don't run those by hand. Before finishing a code change, run typecheck and the affected tests.
 
 ## Architecture
 
-Dependencies point inward: `presentation` and `infrastructure` may import from `core`, never the reverse, and must not import each other. Only `*.module.ts` files in `presentation` may import `infrastructure`, to wire implementations. Lint enforces all this and bans `@nestjs/*` in `core`, so register use cases as providers from an outer-layer module (`useFactory`), without `@Injectable()`.
+Dependencies point inward to `core`, and lint enforces it. Short links are the example feature: copy their files when adding one.
 
-- `src/core/domain`: entities, value objects, domain events. Plain TypeScript, no framework imports.
-- `src/core/application`: use cases, and the ports (interfaces) they depend on.
-- `src/infrastructure`: implementations of ports, in `persistence/` (databases, repositories) and `adapters/` (external APIs, queues), plus `config/`.
-- `src/presentation/http`: thin `controllers/` that validate input, call one use case and return the result. Also `filters/`, `interceptors/`, `guards/` and `middleware/`.
+- `src/core/domain`: entities, value objects and their errors.
+- `src/core/application`: use cases, and the ports they depend on. `core` may only import its own code, `neverthrow` and `node:crypto`, so no `@Injectable()`.
+- `src/infrastructure`: port implementations (`persistence/`, `redis/`), plus `config/`.
+- `src/modules/<feature>`: one Nest module per feature that connects use cases to adapters. The only place, besides `app.module.ts`, that imports both `core` and `infrastructure`. See `docs/adr/0001-one-wiring-module-per-feature.md`.
+- `src/presentation/http`: thin controllers that call one use case. Never imports `infrastructure`; only `*.module.ts` files import from `src/modules`.
 
-Some of these folders don't exist yet; create them when first needed.
+Import across layers with `@core/*`, `@infrastructure/*`, `@modules/*` and `@presentation/*`. Aliases are declared in both `tsconfig.json` and `.vitest/vitest.shared.config.mjs`; keep them in sync.
 
-Import across layers with `@core/*`, `@infrastructure/*` and `@presentation/*`. Aliases are declared in both `tsconfig.json` and `.vitest/vitest.shared.config.mjs`; keep them in sync.
+### Adding a feature
+
+1. Domain and errors in `core/domain/<feature>`; use cases and ports in `core/application/<feature>`.
+2. Adapters in `infrastructure`. Register new TypeORM records and migrations in `persistence/data-source-options.ts`.
+3. Wiring in `modules/<feature>/<feature>.module.ts`.
+4. Controller, DTOs, Swagger file and `<feature>-http.module.ts` in `presentation/http/controllers/<feature>`, then import that module in `app.module.ts`.
 
 ## Conventions
 
-- Tests live in `test/`, never beside the source: `test/unit/**/*.spec.ts` and `test/e2e/**/*.e2e-spec.ts`, mirroring the `src/` path.
-- Swagger decorators go in a sibling `*.swagger.ts` file, composed with `applyDecorators`. See `src/presentation/http/controllers/health/`.
-- To add a config namespace, copy `src/infrastructure/config/process/` (YAML file plus Zod schema), then register it in `config.module.ts` and `config.type.ts`.
-- Commit messages follow Conventional Commits.
+- **Errors:** return expected failures as a `Result` or `ResultAsync` holding an `AppError` subclass; throw only for bugs and invalid startup config. Controllers return the result as it is, and `ResultInterceptor` turns it into a response. HTTP statuses come from the error's `kind`. See `docs/adr/0002-results-for-expected-failures.md`.
+- **Library calls:** wrap them with `ResultAsync.fromPromise`, and turn only failures you expect into errors. For Postgres, use `toStorageError`.
+- **Validation:** Zod DTOs check the shape of a request. Rules belong to the domain; don't repeat them in the DTO.
+- **Ports** are abstract classes, so the class is also the injection token.
+- **Swagger:** decorators go in a sibling `*.swagger.ts` file, composed with `applyDecorators`. Body schemas come from the Zod DTOs.
+- **Config:** to add a namespace, copy `src/infrastructure/config/redis/` and add it to `load` in `config.module.ts`. Inject it with its `.KEY`. Never read `process.env` elsewhere. Secrets get no YAML default.
+- **Tests:** they live in `test/`, never beside the source: `test/unit/**/*.spec.ts` and `test/e2e/**/*.e2e-spec.ts`, mirroring the `src/` path. E2E tests boot the real app with `createApp()`.
+- **Commits** follow Conventional Commits.
 
 ## Gotchas
 
-- `main.ts` sets the global `/api` prefix, so e2e tests that build a testing module directly use `/health`, not `/api/health`. Swagger is served at `/docs`, without the prefix.
-- The `health` e2e test logs a "Health Check has failed!" error on purpose.
+- Swagger is served at `/docs`, without the `/api` prefix.
+- Migration commands run against `dist`, so build first. Migrations never run at app startup.
+- E2E tests log a failed health check and an unavailable storage error on purpose.
+- Test files share one database, so use a unique alias in each test.
 
 ## Agent skills
 
