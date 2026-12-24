@@ -37,3 +37,17 @@ Import across layers with `@core/*`, `@infrastructure/*` and `@presentation/*`. 
 
 - `main.ts` sets the global `/api` prefix, so e2e tests that build a testing module directly use `/health`, not `/api/health`. Swagger is served at `/docs`, without the prefix.
 - The `health` e2e test logs a "Health Check has failed!" error on purpose.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
