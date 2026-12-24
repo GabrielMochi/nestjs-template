@@ -15,6 +15,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run --config ./.vitest/vitest.config.mjs",
     "test:watch": "vitest --config ./.vitest/vitest.config.mjs",
     "test:cov": "vitest run --coverage --config ./.vitest/vitest.config.mjs",

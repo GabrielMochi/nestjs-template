@@ -1,10 +1,59 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "denyWarnings": true
+  },
   "env": {
     "node": true,
     "vitest": true
   },
   "rules": {
     "no-console": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@nestjs/",
+                "message": "src/core must stay framework-free. Put NestJS code in infrastructure or presentation."
+              },
+              {
+                "regex": "(^@|/)(infrastructure|presentation)(/|$)",
+                "message": "src/core must not import outer layers. Define a port in core/application and implement it in infrastructure."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/core/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@nestjs/",
+                "message": "src/core must stay framework-free. Put NestJS code in infrastructure or presentation."
+              },
+              {
+                "regex": "(^@|/)(infrastructure|presentation)(/|$)",
+                "message": "src/core must not import outer layers. Define a port in core/application and implement it in infrastructure."
+              },
+              {
+                "regex": "(^@core|/)/?application(/|$)",
+                "message": "The domain must not depend on the application layer."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
