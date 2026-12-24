@@ -124,6 +124,39 @@
           }
         ]
       }
+    },
+    {
+      "files": ["src/presentation/**"],
+      "excludeFiles": ["src/presentation/**/*.module.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(^@|/)infrastructure(/|$)",
+                "message": "Presentation must not import infrastructure. Call a use case from core; only *.module.ts files may wire in implementations."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/infrastructure/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(^@|/)presentation(/|$)",
+                "message": "Infrastructure must not import presentation."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

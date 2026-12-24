@@ -15,7 +15,7 @@ A hook formats and lints each file you edit, so don't run those by hand. Before 
 
 ## Architecture
 
-Dependencies point inward: `presentation` and `infrastructure` may import from `core`, never the reverse. Lint enforces this and bans `@nestjs/*` in `core`, so register use cases as providers from an outer-layer module (`useFactory`), without `@Injectable()`.
+Dependencies point inward: `presentation` and `infrastructure` may import from `core`, never the reverse, and must not import each other. Only `*.module.ts` files in `presentation` may import `infrastructure`, to wire implementations. Lint enforces all this and bans `@nestjs/*` in `core`, so register use cases as providers from an outer-layer module (`useFactory`), without `@Injectable()`.
 
 - `src/core/domain`: entities, value objects, domain events. Plain TypeScript, no framework imports.
 - `src/core/application`: use cases, and the ports (interfaces) they depend on.
