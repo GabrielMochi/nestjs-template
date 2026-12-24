@@ -3,12 +3,82 @@
   "options": {
     "denyWarnings": true
   },
+  "jsPlugins": ["@stylistic/eslint-plugin", "./.oxlint/local-plugin.mjs"],
   "env": {
     "node": true,
     "vitest": true
   },
   "rules": {
-    "no-console": "warn"
+    "no-console": "warn",
+    "local/switch-default-break": "error",
+    "@stylistic/padding-line-between-statements": [
+      "error",
+      {
+        "blankLine": "always",
+        "prev": "*",
+        "next": {
+          "selector": "*",
+          "lineMode": "multiline"
+        }
+      },
+      {
+        "blankLine": "always",
+        "prev": {
+          "selector": "*",
+          "lineMode": "multiline"
+        },
+        "next": "*"
+      },
+      {
+        "blankLine": "any",
+        "prev": "import",
+        "next": "import"
+      },
+      {
+        "blankLine": "any",
+        "prev": ["case", "default"],
+        "next": ["case", "default"]
+      },
+      {
+        "blankLine": "any",
+        "prev": "*",
+        "next": "ts-method"
+      },
+      {
+        "blankLine": "any",
+        "prev": "ts-method",
+        "next": "*"
+      },
+      {
+        "blankLine": "any",
+        "prev": "function-overload",
+        "next": ["function-overload", "function"]
+      },
+      {
+        "blankLine": "any",
+        "prev": {
+          "selector": "ExportNamedDeclaration[declaration.type='TSDeclareFunction']"
+        },
+        "next": "export"
+      }
+    ],
+    "@stylistic/lines-between-class-members": [
+      "error",
+      {
+        "enforce": [
+          {
+            "blankLine": "always",
+            "prev": "*",
+            "next": "method"
+          },
+          {
+            "blankLine": "always",
+            "prev": "method",
+            "next": "*"
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
