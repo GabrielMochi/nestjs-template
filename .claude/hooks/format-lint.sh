@@ -12,13 +12,17 @@ case "$file" in
 esac
 [ -f "$file" ] && [ -x node_modules/.bin/oxfmt ] || exit 0
 
+# Format first: some lint rules depend on how the formatter splits lines.
+node_modules/.bin/oxfmt --write "$file" >/dev/null 2>&1
+
 if [ "$lint" = 1 ]; then
   # Same flags as the "lint" script in package.json and lefthook.yml.
   problems=$(node_modules/.bin/oxlint --fix --format=unix --type-aware \
     --node-plugin --vitest-plugin --promise-plugin "$file" 2>&1) || failed=1
-fi
 
-node_modules/.bin/oxfmt --write "$file" >/dev/null 2>&1
+  # Tidy up whatever the lint fixes changed.
+  node_modules/.bin/oxfmt --write "$file" >/dev/null 2>&1
+fi
 
 if [ "$failed" = 1 ]; then
   echo "$problems" >&2

@@ -1,11 +1,14 @@
 pre-commit:
-  parallel: true
+  # Runs in order: some lint rules depend on how the formatter splits lines.
+  parallel: false
   commands:
     format:
+      priority: 1
       glob: '*.{json,jsonc,ts,mjs}'
       run: pnpm exec oxfmt --write {staged_files}
       stage_fixed: true
     lint:
+      priority: 2
       glob: '*.{ts,mjs}'
       run: pnpm exec oxlint --fix --type-aware --node-plugin --vitest-plugin --promise-plugin {staged_files}
       stage_fixed: true
