@@ -1,30 +1,18 @@
 import { ConsoleLogger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import helmet from 'helmet';
+import { type ProcessConfig, processConfig } from '@infrastructure/config/process/process.config';
+import { configureApp } from '@presentation/http/setup/configure-app';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
-  });
+  // Logs are held back until the config that decides their format has loaded.
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const config = app.get<ProcessConfig>(processConfig.KEY);
 
-  const configService = app.get(ConfigService);
+  app.useLogger(new ConsoleLogger({ json: config.env === 'production' }));
+  configureApp(app);
 
-  app.setGlobalPrefix('api');
-  app.use(helmet());
-
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('NestJS Template')
-    .setDescription('NestJS Template API Documentation')
-    .setVersion('1.0')
-    .build();
-
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, swaggerDocument, { jsonDocumentUrl: '/docs/json' });
-
-  await app.listen(configService.get('process.port') ?? 3000);
+  await app.listen(config.port);
 }
 
 void bootstrap();

@@ -1,0 +1,4 @@
+# The URL can hold a password, so it has no default here. Set REDIS_URL.
+commandTimeoutMs: 500
+# Also the longest a deleted entry can live on if Redis fails during the delete.
+cacheTtlSeconds: 300
