@@ -45,7 +45,7 @@
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/express": "^5.0.6",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^25.9.3",
+    "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.0",
     "@vitest/coverage-v8": "^4.1.9",
     "lefthook": "^2.1.9",
