@@ -12,3 +12,6 @@ pre-commit:
       glob: '*.{ts,mjs}'
       run: pnpm exec oxlint --fix --type-aware --node-plugin --vitest-plugin --promise-plugin {staged_files}
       stage_fixed: true
+    file-size:
+      priority: 3
+      run: scripts/check-file-size.sh {staged_files}
