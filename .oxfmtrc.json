@@ -3,5 +3,32 @@
   "printWidth": 100,
   "semi": true,
   "singleQuote": true,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "sortImports": {
+    "newlinesBetween": false,
+    "customGroups": [
+      {
+        "groupName": "core",
+        "elementNamePattern": ["@core/**"]
+      },
+      {
+        "groupName": "infrastructure",
+        "elementNamePattern": ["@infrastructure/**"]
+      },
+      {
+        "groupName": "presentation",
+        "elementNamePattern": ["@presentation/**"]
+      }
+    ],
+    "groups": [
+      "builtin",
+      "external",
+      "core",
+      "infrastructure",
+      "presentation",
+      "parent",
+      ["sibling", "index"],
+      "unknown"
+    ]
+  }
 }

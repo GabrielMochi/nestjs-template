@@ -1,7 +1,7 @@
-import { registerAs } from '@nestjs/config';
 import { readFileSync } from 'fs';
-import * as yaml from 'js-yaml';
 import { join } from 'path';
+import { registerAs } from '@nestjs/config';
+import * as yaml from 'js-yaml';
 import { z } from 'zod';
 
 const YAML_CONFIG_FILENAME = 'process.config.yaml';

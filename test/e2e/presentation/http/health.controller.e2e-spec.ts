@@ -1,11 +1,11 @@
-import request from 'supertest';
-import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'http';
-import { vi } from 'vitest';
-import { HealthModule } from '@presentation/http/controllers/health/health.module';
+import type { INestApplication } from '@nestjs/common';
 import type { HealthIndicatorStatus } from '@nestjs/terminus';
 import { DiskHealthIndicator, MemoryHealthIndicator } from '@nestjs/terminus';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { vi } from 'vitest';
+import { HealthModule } from '@presentation/http/controllers/health/health.module';
 
 const DEFAULT_HEALTH_STATUS: HealthIndicatorStatus = 'up';
 
