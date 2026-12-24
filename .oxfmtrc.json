@@ -16,6 +16,10 @@
         "elementNamePattern": ["@infrastructure/**"]
       },
       {
+        "groupName": "modules",
+        "elementNamePattern": ["@modules/**"]
+      },
+      {
         "groupName": "presentation",
         "elementNamePattern": ["@presentation/**"]
       }
@@ -25,6 +29,7 @@
       "external",
       "core",
       "infrastructure",
+      "modules",
       "presentation",
       "parent",
       ["sibling", "index"],

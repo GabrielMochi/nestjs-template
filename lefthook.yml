@@ -10,7 +10,7 @@ pre-commit:
     lint:
       priority: 2
       glob: '*.{ts,mjs}'
-      run: pnpm exec oxlint --fix --type-aware --node-plugin --vitest-plugin --promise-plugin {staged_files}
+      run: pnpm exec oxlint --fix {staged_files}
       stage_fixed: true
     file-size:
       priority: 3

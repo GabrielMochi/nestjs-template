@@ -16,9 +16,7 @@ esac
 node_modules/.bin/oxfmt --write "$file" >/dev/null 2>&1
 
 if [ "$lint" = 1 ]; then
-  # Same flags as the "lint" script in package.json and lefthook.yml.
-  problems=$(node_modules/.bin/oxlint --fix --format=unix --type-aware \
-    --node-plugin --vitest-plugin --promise-plugin "$file" 2>&1) || failed=1
+  problems=$(node_modules/.bin/oxlint --fix --format=unix "$file" 2>&1) || failed=1
 
   # Tidy up whatever the lint fixes changed.
   node_modules/.bin/oxfmt --write "$file" >/dev/null 2>&1

@@ -5,6 +5,7 @@ export const sharedConfig = {
     alias: {
       '@core': resolve(import.meta.dirname, '../src/core'),
       '@infrastructure': resolve(import.meta.dirname, '../src/infrastructure'),
+      '@modules': resolve(import.meta.dirname, '../src/modules'),
       '@presentation': resolve(import.meta.dirname, '../src/presentation'),
     },
   },
