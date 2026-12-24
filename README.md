@@ -6,9 +6,10 @@ Includes type-safe configuration (YAML and Zod), Swagger docs, a health check, V
 
 ## Getting started
 
-Requires Node.js and [pnpm](https://pnpm.io).
+Requires Node.js 26 and [pnpm](https://pnpm.io) 12. [mise](https://mise.jdx.dev) installs both at the versions set in `mise.toml`.
 
 ```bash
+mise install
 pnpm install
 pnpm start:dev
 ```
