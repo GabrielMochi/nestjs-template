@@ -12,7 +12,9 @@ export async function createApp(
   const app = module.createNestApplication<INestApplication<Server>>();
 
   configureApp(app);
-  await app.init();
+  // Listen here. Otherwise supertest starts and closes the server around each request, which can cut
+  // off other requests that are still running.
+  await app.listen(0);
 
   return app;
 }
