@@ -1,0 +1,3 @@
+# The URL holds a password, so it has no default here. Set DATABASE_URL.
+poolSize: 10
+connectTimeoutMs: 5000

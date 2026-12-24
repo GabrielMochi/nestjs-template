@@ -4,5 +4,8 @@ overrides:
 allowBuilds:
   '@scarf/scarf': true
   '@swc/core': true
+  cpu-features: false
   lefthook: true
+  protobufjs: false
+  ssh2: false
   unrs-resolver: true

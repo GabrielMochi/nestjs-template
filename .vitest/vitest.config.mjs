@@ -6,7 +6,6 @@ export default defineConfig({
   test: {
     ...sharedConfig.test,
     include: ['test/unit/**/*.spec.ts'],
-    passWithNoTests: true,
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',

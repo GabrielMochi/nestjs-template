@@ -1,13 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule as NestjsCongigModule } from '@nestjs/config';
-import processConfig from './process/process.config';
+import { ConfigModule as NestConfigModule } from '@nestjs/config';
+import { databaseConfig } from './database/database.config';
+import { processConfig } from './process/process.config';
+import { redisConfig } from './redis/redis.config';
 
 @Module({
   imports: [
-    NestjsCongigModule.forRoot({
-      load: [processConfig],
+    NestConfigModule.forRoot({
+      load: [processConfig, databaseConfig, redisConfig],
     }),
   ],
-  exports: [NestjsCongigModule],
+  exports: [NestConfigModule],
 })
 export class ConfigModule {}

@@ -1,8 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "options": {
-    "denyWarnings": true
+    "denyWarnings": true,
+    "typeAware": true
   },
+  "plugins": ["typescript", "unicorn", "oxc", "node", "vitest", "promise"],
   "jsPlugins": ["@stylistic/eslint-plugin", "./.oxlint/local-plugin.mjs"],
   "env": {
     "node": true,
@@ -78,6 +80,12 @@
           }
         ]
       }
+    ],
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "checkThenables": true
+      }
     ]
   },
   "overrides": [
@@ -89,12 +97,20 @@
           {
             "patterns": [
               {
-                "regex": "^@nestjs/",
-                "message": "src/core must stay framework-free. Put NestJS code in infrastructure or presentation."
+                "regex": "(^@|/)(infrastructure|presentation|modules|app\\.module|main)(/|$)",
+                "message": "src/core must not import outer layers. Define a port in core/application and implement it in infrastructure."
               },
               {
-                "regex": "(^@|/)(infrastructure|presentation)(/|$)",
-                "message": "src/core must not import outer layers. Define a port in core/application and implement it in infrastructure."
+                "group": [
+                  "*",
+                  "!neverthrow",
+                  "!node:crypto",
+                  "!@core",
+                  "!@core/**",
+                  "!./**",
+                  "!../**"
+                ],
+                "message": "src/core may only import its own code, neverthrow and node:crypto. Put framework and library code behind a port in core/application."
               }
             ]
           }
@@ -109,16 +125,24 @@
           {
             "patterns": [
               {
-                "regex": "^@nestjs/",
-                "message": "src/core must stay framework-free. Put NestJS code in infrastructure or presentation."
-              },
-              {
-                "regex": "(^@|/)(infrastructure|presentation)(/|$)",
+                "regex": "(^@|/)(infrastructure|presentation|modules|app\\.module|main)(/|$)",
                 "message": "src/core must not import outer layers. Define a port in core/application and implement it in infrastructure."
               },
               {
                 "regex": "(^@core|/)/?application(/|$)",
                 "message": "The domain must not depend on the application layer."
+              },
+              {
+                "group": [
+                  "*",
+                  "!neverthrow",
+                  "!node:crypto",
+                  "!@core",
+                  "!@core/**",
+                  "!./**",
+                  "!../**"
+                ],
+                "message": "src/core may only import its own code, neverthrow and node:crypto. Put framework and library code behind a port in core/application."
               }
             ]
           }
@@ -127,7 +151,6 @@
     },
     {
       "files": ["src/presentation/**"],
-      "excludeFiles": ["src/presentation/**/*.module.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -135,7 +158,35 @@
             "patterns": [
               {
                 "regex": "(^@|/)infrastructure(/|$)",
-                "message": "Presentation must not import infrastructure. Call a use case from core; only *.module.ts files may wire in implementations."
+                "message": "Presentation must not import infrastructure. Import the feature's module from src/modules."
+              },
+              {
+                "regex": "^(typeorm|pg|redis|@nestjs/typeorm)(/|$)",
+                "message": "Presentation must not talk to databases or caches. Call a use case from core."
+              },
+              {
+                "regex": "(^@|/)modules(/|$)",
+                "message": "Only presentation *.module.ts files may import feature modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/presentation/**/*.module.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(^@|/)infrastructure(/|$)",
+                "message": "Presentation must not import infrastructure. Import the feature's module from src/modules."
+              },
+              {
+                "regex": "^(typeorm|pg|redis|@nestjs/typeorm)(/|$)",
+                "message": "Presentation must not talk to databases or caches. Call a use case from core."
               }
             ]
           }
@@ -150,8 +201,24 @@
           {
             "patterns": [
               {
+                "regex": "(^@|/)(presentation|modules)(/|$)",
+                "message": "Infrastructure must not import presentation or feature modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
                 "regex": "(^@|/)presentation(/|$)",
-                "message": "Infrastructure must not import presentation."
+                "message": "Feature modules must not import presentation, so any entry point can use them."
               }
             ]
           }
