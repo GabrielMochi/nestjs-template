@@ -42,15 +42,15 @@ Defaults live in the YAML files under `src/infrastructure/config`. Environment v
 | `NODE_ENV` | `development` | `development`, `production` or `test` |
 | `PORT` | `3000` | |
 | `DATABASE_POOL_SIZE` | `10` | Connections per app instance |
-| `CACHE_TTL_SECONDS` | `300` | How long short links stay cached |
+| `CACHE_TTL_SECONDS` | `300` | How long entries stay in the Redis cache |
 
 The app keeps working if Redis goes down, only slower.
 
 ## Example feature: short links
 
-`POST /api/links` creates a short link, `GET /api/links/:alias` redirects to its target, and `DELETE /api/links/:alias` deletes it. It is there to be copied, then removed. **It has no authentication, so anyone can create or delete links.**
+`POST /api/links` creates a short link, `GET /api/links/:alias` redirects to its target, and `DELETE /api/links/:alias` deletes it. It is there to be copied, then removed: once your first feature works, follow [docs/remove-example.md](docs/remove-example.md). **It has no authentication, so anyone can create or delete links.**
 
-Its terms are defined in [GLOSSARY.md](GLOSSARY.md), and the main design decisions are in [docs/adr](docs/adr).
+Its terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## Tests
 
@@ -76,4 +76,4 @@ test/
 └── e2e/
 ```
 
-`presentation` and `infrastructure` depend on `core`, never the reverse. See [CLAUDE.md](CLAUDE.md) for the full conventions, which apply to people and AI agents alike.
+`presentation` and `infrastructure` depend on `core`, never the reverse. See [CLAUDE.md](CLAUDE.md) for the full conventions, which apply to people and AI agents alike. The main design decisions are in [docs/adr](docs/adr).

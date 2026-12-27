@@ -7,7 +7,7 @@ export type AppErrorKind = 'invalid' | 'not_found' | 'conflict' | 'gone' | 'unav
 /** Base class of every expected failure. Return these in a `Result`; don't throw them. */
 export abstract class AppError extends Error {
   abstract readonly kind: AppErrorKind;
-  /** Stable identifier that clients can rely on, such as `ALIAS_TAKEN`. */
+  /** Stable identifier that clients can rely on, such as `STORAGE_UNAVAILABLE`. */
   abstract readonly code: string;
 
   constructor(message: string, options?: ErrorOptions) {

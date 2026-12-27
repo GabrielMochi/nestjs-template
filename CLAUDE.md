@@ -17,7 +17,7 @@ A hook formats and lints each file you edit, so don't run those by hand. Before 
 
 ## Architecture
 
-Dependencies point inward to `core`, and lint enforces it. Short links are the example feature: copy their files when adding one.
+Dependencies point inward to `core`, and lint enforces it. Short links are the example feature: copy their files when adding one. To remove them, follow `docs/remove-example.md`.
 
 - `src/core/domain`: entities, value objects and their errors.
 - `src/core/application`: use cases, and the ports they depend on. `core` may only import its own code, `neverthrow` and `node:crypto`, so no `@Injectable()`.
@@ -50,7 +50,7 @@ Import across layers with `@core/*`, `@infrastructure/*`, `@modules/*` and `@pre
 - Swagger is served at `/docs`, without the `/api` prefix.
 - Migration commands run against `dist`, so build first. Migrations never run at app startup.
 - E2E tests log a failed health check and an unavailable storage error on purpose.
-- Test files share one database, so use a unique alias in each test.
+- Test files share one database, so use unique data in each test.
 
 ## Agent skills
 

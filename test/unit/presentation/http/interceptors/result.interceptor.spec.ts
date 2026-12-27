@@ -2,8 +2,13 @@ import { type ExecutionContext, HttpException, Logger } from '@nestjs/common';
 import { err, errAsync, ok, okAsync } from 'neverthrow';
 import { firstValueFrom, of } from 'rxjs';
 import { StorageUnavailableError } from '@core/application/errors/storage-unavailable.error';
-import { AliasTakenError } from '@core/domain/links/link.errors';
+import { AppError } from '@core/domain/errors/app.error';
 import { ResultInterceptor } from '@presentation/http/interceptors/result.interceptor';
+
+class NameTakenError extends AppError {
+  readonly kind = 'conflict';
+  readonly code = 'NAME_TAKEN';
+}
 
 const intercept = (value: unknown) =>
   firstValueFrom(
@@ -22,7 +27,7 @@ describe('ResultInterceptor', () => {
   });
 
   it('turns an expected failure into an HTTP error without logging it', async () => {
-    const error: unknown = await intercept(errAsync(new AliasTakenError())).catch(
+    const error: unknown = await intercept(errAsync(new NameTakenError('Name is taken'))).catch(
       (thrown: unknown) => thrown,
     );
 
